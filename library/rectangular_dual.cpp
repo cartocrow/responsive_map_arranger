@@ -105,7 +105,7 @@ void RectangularDual::fixRectangleAreas() {
     double deviation = computeAreaDeviation();
 
     int totalIters = 0;
-    while (deviation > 0.1){// * frameArea){// > 0.1) {// * frameArea) {
+    while (deviation > 0.05){// * frameArea){// > 0.1) {// * frameArea) {
         totalIters++;
 
         for (Segment &segment : maximalSegments) {
