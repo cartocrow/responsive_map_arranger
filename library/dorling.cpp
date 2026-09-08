@@ -369,15 +369,28 @@ void DorlingCartogram::applyOverlapForces(const std::vector<NodeState> &nodes,
             const auto &first = nodes[i];
             const auto &second = nodes[j];
 
-            double dx, dy, distance;
-            normalizedDirection(first, second, dx, dy, distance);
+            const double dx = second.x - first.x;
+            const double dy = second.y - first.y;
+            const double distance = std::hypot(dx, dy);
 
             const double minimumDistance = first.radius + second.radius;
             const double overlap = minimumDistance - distance;
             if (overlap <= 0) continue;
 
-            const double ux = dx / distance;
-            const double uy = dy / distance;
+            // A fixed, pair-specific rotation breaks collinear symmetry without
+            // introducing randomness between runs or changing the overlap depth.
+            const auto low = static_cast<std::uint32_t>(std::min(first.vertexIndex, second.vertexIndex));
+            const auto high = static_cast<std::uint32_t>(std::max(first.vertexIndex, second.vertexIndex));
+            std::uint32_t seed = low * 73856093U ^ high * 19349663U;
+            seed ^= seed >> 16U;
+            const double fraction = static_cast<double>(seed) / std::numeric_limits<std::uint32_t>::max();
+            const double angle = distance < 1e-9
+                ? 2.0 * kPi * fraction
+                : (seed & 1U ? 1.0 : -1.0) * (0.0005 + 0.0005 * fraction);
+            const double baseX = distance < 1e-9 ? (first.vertexIndex < second.vertexIndex ? 1.0 : -1.0) : dx / distance;
+            const double baseY = distance < 1e-9 ? 0.0 : dy / distance;
+            const double ux = std::cos(angle) * baseX - std::sin(angle) * baseY;
+            const double uy = std::sin(angle) * baseX + std::cos(angle) * baseY;
             const double push = max(0.1, overlapForce * overlap);
 
             deltaX[i] -= push * ux;
@@ -488,6 +501,7 @@ void DorlingCartogram::applyForcesAndClamp(std::vector<NodeState> &nodes,
 
 void DorlingCartogram::setFromREL(RegularEdgeLabeling &rel) {
     assert(rel.hasBoundingBox());
+    rel.setUseCircularRegionSizes(true);
 
     const auto bb = rel.getBoundingBox().value();
     m_box = Rect(bb.left, bb.bottom, bb.right, bb.top);

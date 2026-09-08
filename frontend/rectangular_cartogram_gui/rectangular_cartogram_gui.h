@@ -128,7 +128,9 @@ class RectangularCartogramDemo : public QMainWindow {
     void rebuildVisualization();
     void rebuildRELFromCurrentInputs();
     void setCartogramFromREL() const;
+    void exportCartogramIpeBatch();
     void exportAspectRatioDeviationSweep() const;
+    void exportDemersAreaRatioSweep() const;
     void exportCentroidVectorDistortionSweep() const;
     void exportDorlingStabilitySweep() const;
     void exportDorlingOctantStabilitySweep() const;

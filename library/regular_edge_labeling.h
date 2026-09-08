@@ -162,6 +162,7 @@ public:
     const vector<Vertex> &getVertices()  const { return m_vertices; }
     void updateVertexWeight(int id, int weight) { m_vertices[id].weight = weight; }
     void normalizeVertexWeights();
+    void setUseCircularRegionSizes(bool useCircularRegionSizes);
     void computePreferredSizes();
     void adjustSeaRegionSizes(bool vertically, int longestPath);
     bool deleteSeaRegionIfPossible(int seaVertexID);
@@ -289,6 +290,7 @@ private:
 
     bool m_adaptiveLayoutEnabled = true;
     bool m_useSquareAspectRatios = false;
+    bool m_useCircularRegionSizes = false;
     double m_threshHoldRelaxation = 0.5;
 
     MergeHeuristic m_mergeHeuristic = MIN_EDGE;

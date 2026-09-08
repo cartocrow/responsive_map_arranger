@@ -4,6 +4,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <set>
+#include <numbers>
 #include <algorithm>
 #include <queue>
 #include <CGAL/MP_Float_impl.h>
@@ -1165,8 +1166,21 @@ void RegularEdgeLabeling::normalizeVertexWeights() {
     }
 }
 
+void RegularEdgeLabeling::setUseCircularRegionSizes(bool useCircularRegionSizes) {
+    if (m_useCircularRegionSizes == useCircularRegionSizes) return;
+    m_useCircularRegionSizes = useCircularRegionSizes;
+    if (m_boundingBox) adjustToBB();
+}
+
 void RegularEdgeLabeling::computePreferredSizes() {
     for (Vertex &v : m_vertices) {
+        if (m_useCircularRegionSizes) {
+            // A circle spans its diameter in both layout directions.
+            const double diameter = 2.0 * sqrt(v.weight / std::numbers::pi);
+            v.preferred_width = diameter;
+            v.preferred_height = diameter;
+            continue;
+        }
         double r = m_useSquareAspectRatios ? 1.0 : v.preferred_aspect_ratio;
 
         double w = sqrt(v.weight * r);

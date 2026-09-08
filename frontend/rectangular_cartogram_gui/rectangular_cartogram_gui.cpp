@@ -6,6 +6,7 @@
 #include <QVBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QMessageBox>
 #include <QFileDialog>
 #include <QTimer>
 
@@ -21,6 +22,7 @@
 #include <nlohmann/json.hpp>
 
 #include "library/regular_edge_labeling.h"
+#include <cartocrow/renderer/ipe_renderer.h>
 #include <cartocrow/renderer/svg_renderer.h>
 #include <cartocrow/reader/region_map_reader.h>
 
@@ -183,8 +185,10 @@ DorlingCartogram makeSweepDorling(
     const QDoubleSpinBox *boundaryPaddingSpinBox,
     const QCheckBox *useMapCentroidInitializationCheckBox,
     const QComboBox *adaptiveInitializationModeComboBox) {
+    auto dorlingRel = std::make_shared<RegularEdgeLabeling>(*sourceRel);
+    dorlingRel->setUseCircularRegionSizes(true);
     auto runRel = makeSweepREL(
-        sourceRel,
+        dorlingRel,
         config.adaptiveLayout,
         config.heuristic,
         thresholdRelaxation,
@@ -248,6 +252,88 @@ void applyDorlingSettings(DorlingCartogram &cartogram,
 
 std::string RectangularCartogramDemo::mergeHeuristicLabel(MergeHeuristic heuristic) {
     return mergeHeuristicName(heuristic);
+}
+
+void RectangularCartogramDemo::exportCartogramIpeBatch() {
+    if (!m_relPtr) {
+        QMessageBox::information(this, tr("Export cartogram Ipe batch"), tr("Load a REL first."));
+        return;
+    }
+    const QString directory = QFileDialog::getExistingDirectory(this, tr("Choose Ipe batch output directory"));
+    if (directory.isEmpty()) return;
+
+    std::filesystem::path outputDirectory;
+    int exported = 0;
+    try {
+        // Keep repeated exports together without overwriting earlier batches.
+        const std::filesystem::path parent(directory.toStdString());
+        for (int suffix = 1; ; ++suffix) {
+            outputDirectory = parent / (suffix == 1 ? "cartogram-ipe-exports"
+                : "cartogram-ipe-exports-" + std::to_string(suffix));
+            if (std::filesystem::create_directory(outputDirectory)) break;
+        }
+
+        const std::vector<std::pair<int, int>> sizes = {
+            {100, 100}, {125, 80}, {200, 50}, {333, 30},
+            {80, 125}, {50, 200}, {30, 333}
+        };
+        auto sourceRel = std::make_shared<RegularEdgeLabeling>(*m_relPtr);
+        sourceRel->setUseCircularRegionSizes(false);
+        for (const auto heuristic : {MIN_MAX_PATH, MIN_EDGE_MIN_WEIGHT}) {
+            for (const auto &[width, height] : sizes) {
+                for (const bool demers : {true, false}) {
+                    auto runRel = makeSweepREL(sourceRel, true, heuristic,
+                        m_threshHoldRelaxation->value(), width, height);
+                    if (!runRel->isValidREL()) {
+                        throw std::runtime_error("Invalid REL for " + mergeHeuristicName(heuristic)
+                            + " at " + std::to_string(width) + "x" + std::to_string(height));
+                    }
+
+                    cartocrow::renderer::IpeRenderer renderer;
+                    std::shared_ptr<RectangularDual> dual;
+                    std::shared_ptr<DemersCartogram> demersCartogram;
+                    if (demers) {
+                        demersCartogram = std::make_shared<DemersCartogram>();
+                        demersCartogram->setFromREL(*runRel);
+                        auto painting = std::make_shared<DemersPainting>(demersCartogram, runRel);
+                        painting->drawLabels(m_drawLabels->isChecked());
+                        renderer.addPainting(painting, "Demers Cartogram");
+                    } else {
+                        dual = std::make_shared<RectangularDual>(runRel);
+                        dual->setFromREL();
+                        RectangularCartogramPainting::Options options;
+                        options.drawLabels = m_drawLabels->isChecked();
+                        options.drawLinearOrders = m_showLinearOrders->isChecked();
+                        renderer.addPainting(std::make_shared<RectangularCartogramPainting>(dual, runRel, options),
+                            "Rectangular Cartogram");
+                    }
+                    if (m_showREL->isChecked()) {
+                        auto painting = std::make_shared<RELPainting>(runRel, dual, demersCartogram);
+                        painting->drawRel(true);
+                        renderer.addPainting(painting, "REL");
+                    }
+                    const std::string filename = std::string(demers ? "demers_" : "rectangular_")
+                        + mergeHeuristicName(heuristic) + "_" + std::to_string(width)
+                        + "x" + std::to_string(height) + ".ipe";
+                    const auto path = outputDirectory / filename;
+                    renderer.save(path);
+                    if (!std::filesystem::exists(path) || std::filesystem::file_size(path) == 0) {
+                        throw std::runtime_error("Failed to save " + path.string());
+                    }
+                    ++exported;
+                }
+            }
+        }
+    } catch (const std::exception &error) {
+        QMessageBox::warning(this, tr("Ipe batch export failed"),
+            tr("Exported %1 files to %2 before an error:\n%3")
+                .arg(exported).arg(QString::fromStdString(outputDirectory.string()))
+                .arg(QString::fromUtf8(error.what())));
+        return;
+    }
+    QMessageBox::information(this, tr("Ipe batch export complete"),
+        tr("Exported %1 Ipe files to:\n%2").arg(exported)
+            .arg(QString::fromStdString(outputDirectory.string())));
 }
 
 void RectangularCartogramDemo::exportAspectRatioDeviationSweep() const {
@@ -336,6 +422,101 @@ void RectangularCartogramDemo::exportAspectRatioDeviationSweep() const {
     }
 
     std::cout << "Aspect ratio sweep written to " << selectedPath.toStdString() << std::endl;
+}
+
+void RectangularCartogramDemo::exportDemersAreaRatioSweep() const {
+    if (!m_relPtr) {
+        std::cerr << "Load a REL before exporting Demers area ratios." << std::endl;
+        return;
+    }
+
+    const double frameWidth = m_frameSizeX->value();
+    const double frameHeight = m_frameSizeY->value();
+    const double area = frameWidth * frameHeight;
+    if (frameWidth <= 0.0 || frameHeight <= 0.0 || area <= 0.0) {
+        std::cerr << "Frame size must be positive for Demers area ratio export." << std::endl;
+        return;
+    }
+
+    std::filesystem::create_directories("data");
+    const QString defaultPath = QString::fromStdString((std::filesystem::path("data") / "demers_area_ratio_sweep.csv").string());
+    const QString selectedPath = QFileDialog::getSaveFileName(
+        const_cast<RectangularCartogramDemo*>(this),
+        tr("Save Demers area ratio sweep"),
+        defaultPath,
+        tr("CSV files (*.csv);;All files (*)"));
+    if (selectedPath.isEmpty()) return;
+
+    std::ofstream out(selectedPath.toStdString());
+    if (!out) {
+        std::cerr << "Failed to open output file " << selectedPath.toStdString() << std::endl;
+        return;
+    }
+
+    const auto samples = sweepSamples();
+
+    const auto runConfigs = sweepRunConfigs();
+
+    out << std::fixed << std::setprecision(8);
+    out << "run,adaptive_layout,merge_heuristic,sample_index,container_aspect_ratio,log_container_aspect_ratio,container_width,container_height,squish_axis,squish_percent,signed_squish_percent,square_area_ratio\n";
+
+    for (const auto &config : runConfigs) {
+        for (std::size_t i = 0; i < samples.size(); ++i) {
+            const double width = samples[i].width;
+            const double height = samples[i].height;
+            const double aspectRatio = width / height;
+            const double logAspectRatio = std::log(aspectRatio);
+
+            auto runRel = makeSweepREL(
+                m_relPtr,
+                config.adaptiveLayout,
+                config.heuristic,
+                m_threshHoldRelaxation->value(),
+                width,
+                height);
+
+            if (!runRel->isValidREL()) {
+                out << config.runLabel << ','
+                    << (config.adaptiveLayout ? "true" : "false") << ','
+                    << (config.adaptiveLayout ? config.heuristicLabel : "n/a") << ','
+                    << i << ','
+                    << aspectRatio << ','
+                    << logAspectRatio << ','
+                    << width << ','
+                    << height << ','
+                    << samples[i].squishAxis << ','
+                    << samples[i].squishPercent << ','
+                    << samples[i].signedSquishPercent << ','
+                    << "nan\n";
+                continue;
+            }
+
+            DemersCartogram demers;
+            demers.setFromREL(*runRel);
+            double totalSquareArea = 0.0;
+            for (const auto &position : demers.positions()) {
+                totalSquareArea += CGAL::to_double(position.rectangle.area());
+            }
+            const double squareAreaRatio = demers.positions().empty()
+                ? std::numeric_limits<double>::quiet_NaN()
+                : totalSquareArea / (width * height);
+
+            out << config.runLabel << ','
+                << (config.adaptiveLayout ? "true" : "false") << ','
+                << (config.adaptiveLayout ? config.heuristicLabel : "n/a") << ','
+                << i << ','
+                << aspectRatio << ','
+                << logAspectRatio << ','
+                << width << ','
+                << height << ','
+                << samples[i].squishAxis << ','
+                << samples[i].squishPercent << ','
+                << samples[i].signedSquishPercent << ','
+                << squareAreaRatio << '\n';
+        }
+    }
+
+    std::cout << "Demers area ratio sweep written to " << selectedPath.toStdString() << std::endl;
 }
 
 void RectangularCartogramDemo::exportCentroidVectorDistortionSweep() const {
@@ -661,20 +842,26 @@ void RectangularCartogramDemo::exportDorlingOctantStabilitySweep() const {
             centroidLayouts.push_back(dorlingRegionCentroids(runDorling));
         }
 
-        for (std::size_t step = 0; step + 1 < samples.size(); ++step) {
-            const auto metrics = octantDistortionMetrics(centroidLayouts[step], centroidLayouts[step + 1]);
+        for (std::size_t step = 0; step < samples.size(); ++step) {
+            // Compare each destination with the preceding compression level.
+            // The uncompressed 1:1 layout is its own baseline (zero change).
+            const std::size_t to = step;
+            const int signedSquish = samples[to].signedSquishPercent;
+            const std::size_t from = signedSquish < 0 ? to + 1
+                                  : signedSquish > 0 ? to - 1 : to;
+            const auto metrics = octantDistortionMetrics(centroidLayouts[from], centroidLayouts[to]);
 
             out << config.variantLabel << ','
                 << config.heuristicLabel << ','
                 << step << ','
-                << samples[step].width << ','
-                << samples[step].height << ','
-                << samples[step + 1].width << ','
-                << samples[step + 1].height << ','
-                << (samples[step + 1].width / samples[step + 1].height) << ','
-                << samples[step + 1].squishAxis << ','
-                << samples[step + 1].squishPercent << ','
-                << samples[step + 1].signedSquishPercent << ','
+                << samples[from].width << ','
+                << samples[from].height << ','
+                << samples[to].width << ','
+                << samples[to].height << ','
+                << (samples[to].width / samples[to].height) << ','
+                << samples[to].squishAxis << ','
+                << samples[to].squishPercent << ','
+                << samples[to].signedSquishPercent << ','
                 << metrics.matchedRegionCount << ','
                 << metrics.comparedPairCount << ','
                 << metrics.changedPairCount << ','
@@ -707,6 +894,8 @@ RegionCentroidMap RectangularCartogramDemo::currentVisualizationCentroids() cons
 
 void RectangularCartogramDemo::rebuildVisualization() {
     m_cartogramType = static_cast<CartogramType>(m_cartogramTypeComboBox->currentData().toInt());
+
+    m_relPtr->setUseCircularRegionSizes(m_cartogramType == DORLING_CARTOGRAM);
 
     m_renderer->clear();
     m_rectPainting.reset();
@@ -865,6 +1054,7 @@ void RectangularCartogramDemo::processData() {
     }
 
     m_relPtr = std::make_shared<RegularEdgeLabeling>(m_rel);
+    m_relPtr->setUseCircularRegionSizes(m_cartogramType == DORLING_CARTOGRAM);
     m_relPtr->enableAdaptiveLayout(m_useAdaptiveLayout->isChecked());
     m_relPtr->setThreshHoldRelaxation(m_threshHoldRelaxation->value());
     m_relPtr->setMergeHeuristic(static_cast<MergeHeuristic>(m_mergeHeuristicComboBox->currentIndex()));
@@ -990,10 +1180,15 @@ void RectangularCartogramDemo::addGeneralTab() {
     vLayout->addWidget(m_drawLabels);
     vLayout->addWidget(m_showLinearOrders);
 
+    auto *btnExportIpeBatch = new QPushButton("Export Cartogram Ipe Batch");
+    vLayout->addWidget(btnExportIpeBatch);
+    connect(btnExportIpeBatch, &QPushButton::clicked, this, &RectangularCartogramDemo::exportCartogramIpeBatch);
+
     auto *statsLabel = new QLabel("<h3>Stats</h3>", vWidget);
     auto *btnAspectRatioDeviation = new QPushButton("Aspect Ratio Deviation");
     auto *btnOctantDistortion = new QPushButton("Octant Distortion");
     auto *btnExportAspectRatioDeviationSweep = new QPushButton("Export Aspect Ratio Sweep");
+    auto *btnExportDemersAreaRatioSweep = new QPushButton("Export Demers Area Ratio Sweep");
     auto *localMetricNeighborCountLabel = new QLabel("Local metric k", vWidget);
     m_localMetricNeighborCount = new QSpinBox(vWidget);
     m_localMetricNeighborCount->setMinimum(1);
@@ -1006,6 +1201,7 @@ void RectangularCartogramDemo::addGeneralTab() {
     vLayout->addWidget(btnAspectRatioDeviation);
     vLayout->addWidget(btnOctantDistortion);
     vLayout->addWidget(btnExportAspectRatioDeviationSweep);
+    vLayout->addWidget(btnExportDemersAreaRatioSweep);
     vLayout->addWidget(localMetricNeighborCountLabel);
     vLayout->addWidget(m_localMetricNeighborCount);
     vLayout->addWidget(btnMeasureCentroidVectorDistortion);
@@ -1173,6 +1369,10 @@ void RectangularCartogramDemo::addGeneralTab() {
 
     connect(btnExportAspectRatioDeviationSweep, &QPushButton::clicked, [this]() {
         exportAspectRatioDeviationSweep();
+    });
+
+    connect(btnExportDemersAreaRatioSweep, &QPushButton::clicked, [this]() {
+        exportDemersAreaRatioSweep();
     });
 
     connect(btnMeasureCentroidVectorDistortion, &QPushButton::clicked, [this]() {
@@ -1701,17 +1901,17 @@ void RectangularCartogramDemo::addVideoTab() {
     auto *fpsLabel = new QLabel("Vid FPS");
     auto *aspectLabel = new QLabel("Vid min container width");
     m_cycleDuration = new QDoubleSpinBox();
-    m_cycleDuration->setValue(10);
+    m_cycleDuration->setValue(20);
     m_cycleDuration->setMinimum(1);
     m_cycleDuration->setMaximum(60);
     m_cycleDuration->setSingleStep(1);
     m_cycleCount = new QSpinBox();
-    m_cycleCount->setValue(2);
+    m_cycleCount->setValue(1);
     m_cycleCount->setMaximum(100);
     m_cycleCount->setMinimum(1);
     m_cycleCount->setSingleStep(1);
     m_vidFPS = new QSpinBox();
-    m_vidFPS->setValue(60);
+    m_vidFPS->setValue(30);
     m_vidFPS->setMinimum(20);
     m_vidFPS->setMaximum(120);
     m_vidFPS->setSingleStep(5);
