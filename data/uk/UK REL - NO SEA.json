@@ -1,0 +1,123 @@
+{ 
+	"horizontal_order" : [ "08", "04", "03", "01", "02", "05", "07", "09", "06" ],
+	"vertical_order" : [ "08", "07",  "09", "06", "05", "04", "03", "02", "01" ],
+	"regions": [ 
+    		{
+			"label": "West",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [ "08", "04", "03" ],
+			"red_in": [ "South" ],
+			"blue_in": []
+		},
+		{
+			"label": "North",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [],
+			"blue_out": [],
+			"red_in": [ "West", "03", "01", "East" ],
+			"blue_in": []
+		},
+		{
+			"label": "East",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [],
+			"red_in": [ "South" ],
+			"blue_in": [ "01", "02", "05", "06", "09" ]
+		},
+		{
+			"label": "South",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [ "East", "09", "07", "08", "West" ],
+			"blue_out": [],
+			"red_in": [],
+			"blue_in": []
+		},
+		{
+			"label": "01",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North"  ],
+			"blue_out": [ "East"],
+			"red_in": [ "02"],
+			"blue_in": ["03"]
+		},
+		{
+			"label": "02",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "01"  ],
+			"blue_out": ["East"],
+			"red_in": ["05"],
+			"blue_in": ["03"]
+		},
+		{
+			"label": "03",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out":  ["05", "02", "01"],
+			"red_in": ["04"],
+			"blue_in": ["West"]
+		},
+		{
+			"label": "04",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "03" ],
+			"blue_out": [ "05"],
+			"red_in": [ "08", "07"],
+			"blue_in": [ "West"]
+		},
+		{
+			"label": "05",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [  "02" ],
+			"blue_out": [ "East"],
+			"red_in": [ "07", "06"],
+			"blue_in": [ "03","04"]
+		},
+		{
+			"label": "06",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "05" ],
+			"blue_out": ["East"],
+			"red_in": ["09"],
+			"blue_in": ["07"]
+		},
+		{
+			"label": "07",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "05", "04" ],
+			"blue_out": [ "09", "06"],
+			"red_in": [ "South"],
+			"blue_in": ["08"]
+		},
+		{
+			"label": "08",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "04" ],
+			"blue_out": ["07"],
+			"red_in": ["South"],
+			"blue_in": ["West"]
+		},
+		{
+			"label": "09",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "06"  ],
+			"blue_out": [ "East"],
+			"red_in": [ "South"],
+			"blue_in": [ "07" ]
+		}
+  	]
+}
