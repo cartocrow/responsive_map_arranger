@@ -1,0 +1,474 @@
+{ 
+	"horizontal_order" : [ "CA", "OR", "WA", "ID", "NV", "AZ", "NM", "UT", "CO", "WY", "MT", "ND", "SD", "NE", "KS", "OK", "TX", "LA", "AR", "MO", "IA", "MN", "WI", "IL", "IN", "MI", "OH", "KY", "TN", "MS", "AL", "FL", "GA", "SC", "NC", "VA", "WV", "PA", "MD", "DE", "NJ", "NY", "CT", "RI", "MA", "VT", "NH", "ME" ],
+	"vertical_order" : [ "FL", "TX", "AZ",  "NM", "LA", "MS", "AL", "GA", "SC",  "NC", "TN", "AR", "OK", "KS", "MO", "KY", "VA", "MD", "DE", "NJ", "PA", "WV", "OH", "IN", "IL", "IA", "NE", "CO", "UT", "NV", "CA", "OR", "WA", "ID", "WY", "MT", "SD", "ND", "MN", "WI",  "MI",  "NY", "CT", "RI", "MA", "VT", "NH", "ME" ],
+	"regions": [ 
+    		{
+			"label": "West",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [ "CA", "OR", "WA" ],
+			"red_in": [ "South" ],
+			"blue_in": []
+		},
+		{
+			"label": "North",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [],
+			"blue_out": [],
+			"red_in": [ "West", "WA", "ID", "MT", "ND", "MN", "WI", "MI", "NY", "VT", "NH", "ME", "East" ],
+			"blue_in": []
+		},
+		{
+			"label": "East",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [],
+			"red_in": [ "South" ],
+			"blue_in": [ "ME", "MA", "RI", "NJ", "DE", "MD", "VA", "NC", "SC", "FL" ]
+		},
+		{
+			"label": "South",
+			"weight": 0,
+			"preferred_aspect": 1.0,
+			"red_out": [ "East", "FL", "AL", "MS", "LA", "TX", "NM", "AZ", "CA", "West" ],
+			"blue_out": [],
+			"red_in": [],
+			"blue_in": []
+		},
+		{
+			"label": "CA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "OR" ],
+			"blue_out": [ "AZ", "NV" ],
+			"red_in": [ "South" ],
+			"blue_in": [ "West" ]
+		},
+		{
+			"label": "OR",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "WA" ],
+			"blue_out": [ "ID" ],
+			"red_in": [ "CA", "NV" ],
+			"blue_in": [ "West" ]
+		},
+		{
+			"label": "WA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [ "ID" ],
+			"red_in": [ "OR" ],
+			"blue_in": [ "West" ]
+		},
+		{
+			"label": "ID",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [ "WY", "MT" ],
+			"red_in": [ "NV", "UT" ],
+			"blue_in": [ "WA", "OR" ]
+		},
+		{
+			"label": "NV",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "ID", "OR" ],
+			"blue_out": [ "UT" ],
+			"red_in": [ "AZ" ],
+			"blue_in": [ "CA" ]
+		},
+		{
+			"label": "AZ",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "UT", "NV" ],
+			"blue_out": [ "NM" ],
+			"red_in": [ "South" ],
+			"blue_in": [ "CA" ]
+		},
+		{
+			"label": "NM",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "CO", "UT" ],
+			"blue_out": [ "TX", "OK" ],
+			"red_in": [ "South"],
+			"blue_in": [ "AZ" ]
+		},
+		{
+			"label": "UT",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "WY", "ID" ],
+			"blue_out": [ "CO"],
+			"red_in": [ "AZ", "NM" ],
+			"blue_in": [ "NV"]
+		},
+		{
+			"label": "CO",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "WY"],
+			"blue_out": [ "KS", "NE"],
+			"red_in": ["NM", "OK"],
+			"blue_in": [ "UT"]
+		},
+		{
+			"label": "WY",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MT" ],
+			"blue_out": [ "NE", "SD"  ],
+			"red_in": [ "UT", "CO"],
+			"blue_in": ["ID"]
+		},
+		{
+			"label": "MT",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North"],
+			"blue_out": ["SD", "ND"],
+			"red_in": [ "WY"],
+			"blue_in": [ "ID"]
+		},
+		{
+			"label": "ND",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [ "MN"],
+			"red_in": [ "SD"],
+			"blue_in": [ "MT"]
+		},
+		{
+			"label": "SD",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "ND"],
+			"blue_out": [ "IA", "MN"],
+			"red_in": ["NE"],
+			"blue_in": ["MT", "WY"]
+		},
+		{
+			"label": "NE",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "SD" ],
+			"blue_out": [ "MO", "IA"],
+			"red_in": [ "KS"],
+			"blue_in": [ "WY", "CO"]
+		},
+		{
+			"label": "KS",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "NE"],
+			"blue_out": ["MO"],
+			"red_in": ["OK"],
+			"blue_in": ["CO"]
+		},
+		{
+			"label": "OK",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "KS", "CO"],
+			"blue_out": ["AR", "MO"],
+			"red_in": [ "TX"],
+			"blue_in": [ "NM"]
+		},
+		{
+			"label": "TX",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "OK"],
+			"blue_out": [ "LA", "AR"],
+			"red_in": ["South"],
+			"blue_in": ["NM"]
+		},
+		{
+			"label": "LA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "AR"],
+			"blue_out": [ "MS"],
+			"red_in": [ "South"],
+			"blue_in": ["TX"]
+		},
+		{
+			"label": "AR",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MO" ],
+			"blue_out": [ "MS", "TN"],
+			"red_in": [ "LA"],
+			"blue_in": [ "OK", "TX"]
+		},
+		{
+			"label": "MO",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "IA"],
+			"blue_out": ["TN", "KY", "IL"],
+			"red_in": [ "AR"],
+			"blue_in": [ "NE", "KS", "OK"]
+		},
+		{
+			"label": "IA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MN" ],
+			"blue_out": [ "IL", "WI"],
+			"red_in": [ "MO"],
+			"blue_in": [ "SD", "NE"]
+		},
+		{
+			"label": "MN",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North"],
+			"blue_out": ["WI"],
+			"red_in": [ "IA"],
+			"blue_in": [ "ND", "SD"]
+		},
+		{
+			"label": "WI",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": ["MI"],
+			"red_in": [ "IL"],
+			"blue_in": ["MN", "IA"]
+		},
+		{
+			"label": "IL",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "WI" ],
+			"blue_out": ["IN", "MI"],
+			"red_in": ["KY"],
+			"blue_in": ["IA", "MO"]
+		},
+		{
+			"label": "IN",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MI"],
+			"blue_out": [ "OH"],
+			"red_in": [ "KY"],
+			"blue_in": [ "IL"]
+		},
+		{
+			"label": "MI",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North"],
+			"blue_out": [ "PA", "NY"],
+			"red_in": [ "IN", "OH"],
+			"blue_in": [ "WI", "IL"]
+		},
+		{
+			"label": "OH",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MI"],
+			"blue_out": [ "PA"],
+			"red_in": [ "KY", "WV"],
+			"blue_in": ["IN"]
+		},
+		{
+			"label": "KY",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "OH", "IN", "IL" ],
+			"blue_out": [ "VA", "WV"],
+			"red_in": [ "TN"],
+			"blue_in": [ "MO"]
+		},
+		{
+			"label": "TN",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "VA", "KY"],
+			"blue_out": [ "NC"],
+			"red_in": [ "MS", "AL", "GA"],
+			"blue_in": ["MO", "AR"]
+		},
+		{
+			"label": "MS",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "TN" ],
+			"blue_out": ["AL"],
+			"red_in": [ "South"],
+			"blue_in": [ "AR", "LA"]
+		},
+		{
+			"label": "AL",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "TN" ],
+			"blue_out": [ "FL", "GA"],
+			"red_in": [ "South"],
+			"blue_in": [ "MS"]
+		},
+		{
+			"label": "FL",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "SC", "GA" ],
+			"blue_out": [ "East"],
+			"red_in": [ "South"],
+			"blue_in": [ "AL"]
+		},
+		{
+			"label": "GA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "NC", "TN"],
+			"blue_out": [ "SC"],
+			"red_in": ["FL" ],
+			"blue_in": [ "AL"]
+		},
+		{
+			"label": "SC",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "NC" ],
+			"blue_out": ["East"],
+			"red_in": ["FL"],
+			"blue_in": [ "GA"]
+		},
+		{
+			"label": "NC",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "VA"],
+			"blue_out": [ "East"],
+			"red_in": ["GA", "SC"],
+			"blue_in": [ "TN"]
+		},
+		{
+			"label": "VA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MD", "WV" ],
+			"blue_out": [ "East"],
+			"red_in": [ "TN", "NC"],
+			"blue_in": [ "KY"]
+		},
+		{
+			"label": "WV",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "OH" ],
+			"blue_out": [ "MD", "PA"],
+			"red_in": [ "VA"],
+			"blue_in": [ "KY"]
+		},
+		{
+			"label": "PA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "NY" ],
+			"blue_out": [ "DE", "NJ"],
+			"red_in": ["MD"],
+			"blue_in": [ "MI", "OH", "WV"]
+		},
+		{
+			"label": "MD",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "DE", "PA" ],
+			"blue_out": [ "East"],
+			"red_in": [ "VA"],
+			"blue_in": [ "WV"]
+		},
+		{
+			"label": "DE",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "NJ" ],
+			"blue_out": [ "East"],
+			"red_in": [ "MD"],
+			"blue_in": ["PA"]
+		},
+		{
+			"label": "NJ",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "RI", "CT", "NY" ],
+			"blue_out": [ "East"],
+			"red_in": [ "DE"],
+			"blue_in": [ "PA"]
+		},
+		{
+			"label": "NY",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": ["North" ],
+			"blue_out": [ "CT", "MA", "VT"],
+			"red_in": ["PA", "NJ"],
+			"blue_in": [ "MI"]
+		},
+		{
+			"label": "CT",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MA" ],
+			"blue_out": [ "RI"],
+			"red_in": ["NJ"],
+			"blue_in": ["NY"]
+		},
+		{
+			"label": "RI",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "MA" ],
+			"blue_out": ["East"],
+			"red_in": ["NJ"],
+			"blue_in": [ "CT"]
+		},
+		{
+			"label": "MA",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "ME", "NH", "VT" ],
+			"blue_out": [ "East"],
+			"red_in": ["CT", "RI"],
+			"blue_in": [ "NY"]
+		},
+		{
+			"label": "VT",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North"],
+			"blue_out": [ "NH"],
+			"red_in": ["MA"],
+			"blue_in": ["NY"]
+		},
+		{
+			"label": "NH",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North"],
+			"blue_out": ["ME"],
+			"red_in": [ "MA"],
+			"blue_in": [ "VT"]
+		},
+		{
+			"label": "ME",
+			"weight": 10,
+			"preferred_aspect": 1.0,
+			"red_out": [ "North" ],
+			"blue_out": [ "East"],
+			"red_in": [ "MA"],
+			"blue_in": [ "NH"]
+		}
+  	]
+}
