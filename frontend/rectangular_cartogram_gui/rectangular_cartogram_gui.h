@@ -31,7 +31,6 @@
 using json = nlohmann::json;
 
 using namespace cartocrow;
-using namespace cartocrow::renderer;
 using namespace layout_guide;
 
 enum CartogramType {

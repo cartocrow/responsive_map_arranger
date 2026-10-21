@@ -127,9 +127,9 @@ private:
     friend class ChoroplethPainting;
 };
 
-class ChoroplethPainting : public renderer::GeometryPainting{
+class ChoroplethPainting : public GeometryPainting{
 public:
-    using Renderer = renderer::GeometryRenderer;
+    using Renderer = GeometryRenderer;
 
     explicit ChoroplethPainting(std::shared_ptr<ChoroplethMap> map,
                                std::shared_ptr<RegularEdgeLabeling> relmap = nullptr) : m_map(std::move(map)), m_REL(std::move(relmap)) {};

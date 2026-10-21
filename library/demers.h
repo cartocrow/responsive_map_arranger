@@ -39,9 +39,9 @@ private:
 };
 
 
-class DemersPainting : public cartocrow::renderer::GeometryPainting {
+class DemersPainting : public cartocrow::GeometryPainting {
 public:
-	using Renderer = cartocrow::renderer::GeometryRenderer;
+	using Renderer = cartocrow::GeometryRenderer;
 
 	DemersPainting(std::shared_ptr<DemersCartogram> cartogram, std::shared_ptr<RegularEdgeLabeling> rel) : m_cartogram(cartogram), m_REL(rel) {};
 

@@ -19,12 +19,12 @@
 using Inexact = CGAL::Exact_predicates_inexact_constructions_kernel;
 using PointI  = cartocrow::Point<Inexact>;
 using PolygonI = cartocrow::Polygon<Inexact>;
-using Renderer = cartocrow::renderer::GeometryRenderer;
+using Renderer = cartocrow::GeometryRenderer;
 #include "regular_edge_labeling.h" // new dependency
 
 
 
-class RELPainting : public cartocrow::renderer::GeometryPainting {
+class RELPainting : public cartocrow::GeometryPainting {
 public:
     struct Options {
         bool drawREL = false;

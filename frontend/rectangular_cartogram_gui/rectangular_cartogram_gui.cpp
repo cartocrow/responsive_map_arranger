@@ -289,7 +289,7 @@ void RectangularCartogramDemo::exportCartogramIpeBatch() {
                             + " at " + std::to_string(width) + "x" + std::to_string(height));
                     }
 
-                    cartocrow::renderer::IpeRenderer renderer;
+                    cartocrow::IpeRenderer renderer;
                     std::shared_ptr<RectangularDual> dual;
                     std::shared_ptr<DemersCartogram> demersCartogram;
                     if (demers) {
@@ -2023,7 +2023,7 @@ void RectangularCartogramDemo::addVideoTab() {
                     << std::setw(5) << std::setfill('0')
                     << frameNumber << ".svg";
 
-            cartocrow::renderer::SvgRenderer svg;
+            cartocrow::SvgRenderer svg;
 
             if (m_cartogramType == RECTANGULAR_CARTOGRAM && m_rectPainting) {
                 svg.addPainting(m_rectPainting, "cartogram");

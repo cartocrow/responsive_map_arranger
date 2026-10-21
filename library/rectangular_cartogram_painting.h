@@ -19,10 +19,10 @@
 using Inexact = CGAL::Exact_predicates_inexact_constructions_kernel;
 using PointI  = cartocrow::Point<Inexact>;
 using PolygonI = cartocrow::Polygon<Inexact>;
-using Renderer = cartocrow::renderer::GeometryRenderer;
+using Renderer = cartocrow::GeometryRenderer;
 
 /// Paint a rectangular dual / initial rectangular cartogram.
-class RectangularCartogramPainting : public cartocrow::renderer::GeometryPainting {
+class RectangularCartogramPainting : public cartocrow::GeometryPainting {
 public:
     struct Options {
         // colors (RGB 0..255)

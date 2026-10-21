@@ -113,9 +113,9 @@ private:
     friend class DorlingPainting;
 };
 
-class DorlingPainting : public cartocrow::renderer::GeometryPainting {
+class DorlingPainting : public cartocrow::GeometryPainting {
 public:
-    using Renderer = cartocrow::renderer::GeometryRenderer;
+    using Renderer = cartocrow::GeometryRenderer;
 
     DorlingPainting(std::shared_ptr<DorlingCartogram> cartogram, std::shared_ptr<RegularEdgeLabeling> rel)
         : m_cartogram(std::move(cartogram)), m_rel(std::move(rel)) {}
